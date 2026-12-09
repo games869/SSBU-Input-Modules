@@ -1,5 +1,5 @@
 use {
-    super::{ InputType, StickType, CommandInputModule, InputDirection::{self, *}, ToDirVector, ToVector },     
+    super::{ InputType, StickType, CommandInputModule, InputDirection::{self, *}, ToDirVector, ToVector, ToNestedVector },     
     smash::{ app::{ BattleObjectModuleAccessor, lua_bind::{ WorkModule, ControlModule } }, lib::lua_const::{ FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID, CONTROL_PAD_BUTTON_CSTICK_ON } },
     std::usize
 }; 
@@ -217,25 +217,24 @@ pub unsafe fn add_charge<V: ToDirVector + Clone>(entry_id: usize, vec: Vec<V>) {
 ///
 ///  //adds a input simmaler to x's buster charge from the mvc games
 ///  ChargeInputModule::add_charge(fighter.entry_id, [[NULL].to_vec(), [NULL].to_vec(), [NULL].to_vec()].to_vec());
-///  ChargeInputModule::add_button(fighter.entry_id, 0, 0, [*CONTROL_PAD_BUTTON_ATTACK, *CONTROL_PAD_BUTTON_SPECIAL], on, None, None, None);
+///  ChargeInputModule::add_button(fighter.entry_id, 0, [0, 1, 2].to_vec(), [*CONTROL_PAD_BUTTON_ATTACK_RAW, *CONTROL_PAD_BUTTON_SPECIAL_RAW].to_vec(), on, None, None, None);
 ///  ChargeInputModule::set_charge_time(fighter.entry_id, 0, 0, 30);
-///  ChargeInputModule::add_button(fighter.entry_id, 0, 1, [*CONTROL_PAD_BUTTON_ATTACK, *CONTROL_PAD_BUTTON_SPECIAL], on, None, None, None);
 ///  ChargeInputModule::set_charge_time(fighter.entry_id, 0, 1, 40);
-///  ChargeInputModule::add_button(fighter.entry_id, 0, 2, [*CONTROL_PAD_BUTTON_ATTACK, *CONTROL_PAD_BUTTON_SPECIAL], on, None, None, None);
 ///  ChargeInputModule::set_charge_time(fighter.entry_id, 0, 2, 55);
 ///  ChargeInputModule::require_manual_input_kill(fighter.entry_id, 0);
 ///  ChargeInputModule::regress_with_failed_input(fighter.entry_id, 0);
 ///  
 /// ```
-pub unsafe fn add_button<V: ToVector + Clone, B: ToVector + Clone>(entry_id: usize, input: usize, step: V, buttons: Vec<B>, input_type: InputType, allow_negative_edge: bool, allow_extra_frame: Option<bool>, allow_c_stick_input: Option<bool>) {
+pub unsafe fn add_button<V: ToVector + Clone, B: ToNestedVector + Clone>(entry_id: usize, input: usize, step: V, buttons: B, input_type: InputType, allow_negative_edge: bool, allow_extra_frame: Option<bool>, allow_c_stick_input: Option<bool>) {
 
     if !is_input_index_safe(entry_id, input, true, "add_button") { return; }
 
     let steps = step.as_usize_vec();
+    let button_vec = buttons.to_nested_vec();
 
-    if steps.len() != buttons.len() && buttons.len() != 1 {
+    if steps.len() != button_vec.len() && button_vec.len() != 1 {
         
-        let crash_msg = String::from("[inputmodule::ChargeInputModule::add_button] Error:\nfn has bad arguments\n\nstep len = (") + &steps.len().to_string() + ") but buttons len = " + &buttons.len().to_string() + ")\n\nbuttons should have the same length as step or 1 for it to be copyed to all steps";
+        let crash_msg = String::from("[inputmodule::ChargeInputModule::add_button] Error:\nfn has bad arguments\n\nstep len == (") + &steps.len().to_string() + ") but buttons len == (" + &button_vec.len().to_string() + ")\n\nthe buttons variable as a vector should have the same length as the amount of steps in the function or a length of 1 if it should to be copied to all steps";
         skyline::error::show_error(89, "inputmodule error, press Details.\0", &crash_msg);
         skyline::nn::oe::ExitApplication(); 
 
@@ -248,11 +247,11 @@ pub unsafe fn add_button<V: ToVector + Clone, B: ToVector + Clone>(entry_id: usi
         if !is_step_index_safe(entry_id, input, steps[i], true, "add_button") { return; }
         
         let index =
-            if buttons.len() == 1 { 0 }
+            if button_vec.len() == 1 { 0 }
             else { i }
         ;
 
-        per_dir[input][steps[i]].button = Some(buttons[index].clone().as_int_vec());
+        per_dir[input][steps[i]].button = Some(button_vec[index].clone().as_int_vec());
         per_dir[input][steps[i]].input_type = input_type;
         per_dir[input][steps[i]].allow_extra_frame = allow_extra_frame;
         per_dir[input][steps[i]].allow_negative_edge = allow_negative_edge;
@@ -943,14 +942,36 @@ unsafe fn check_buttons(module_accessor:*mut BattleObjectModuleAccessor, input: 
 
                                 if 
                                     !(input_type == InputType::On_Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index])
-                                    || input_type == InputType::On_Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
-                                    || input_type == InputType::Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
-                                    || input_type == InputType::Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
+                                        || input_type == InputType::On_Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
+                                        || input_type == InputType::Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
+                                        || input_type == InputType::Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
+                                    )
+                                {
 
-                                    || negative_type == InputType::On_Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
-                                    || negative_type == InputType::On_Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
-                                    || negative_type == InputType::Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
-                                    || negative_type == InputType::Release && ControlModule::check_button_off(module_accessor, buttons[other_index]))
+                                    ret = false;
+                                    break;
+
+                                }
+                            }
+
+                            ret
+
+                        }
+                    ;
+                    let other_inputs_good_neg_edge =
+                        if [InputType::Off, InputType::On, InputType::Perfect, InputType::None].contains(&input_type) { true }
+                        else {
+                            let mut ret = true;
+                            for other_index in 0..buttons.len() {
+
+                                if button_index == other_index { continue; }
+
+                                if 
+                                    !(negative_type == InputType::On_Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
+                                        || negative_type == InputType::On_Release && ControlModule::check_button_off(module_accessor, buttons[other_index]) 
+                                        || negative_type == InputType::Trigger && ControlModule::check_button_on(module_accessor, buttons[other_index]) 
+                                        || negative_type == InputType::Release && ControlModule::check_button_off(module_accessor, buttons[other_index])
+                                    )
                                 {
 
                                     ret = false;
@@ -974,10 +995,10 @@ unsafe fn check_buttons(module_accessor:*mut BattleObjectModuleAccessor, input: 
 
                         || negative_type == InputType::Off && ControlModule::check_button_off(module_accessor, buttons[button_index]) 
                         || negative_type == InputType::On && ControlModule::check_button_on(module_accessor, buttons[button_index])
-                        || negative_type == InputType::On_Trigger && ControlModule::check_button_on_trriger(module_accessor, buttons[button_index]) && other_inputs_good
-                        || negative_type == InputType::On_Release && ControlModule::check_button_on_release(module_accessor, buttons[button_index]) && other_inputs_good
-                        || negative_type == InputType::Trigger && ControlModule::check_button_trigger(module_accessor, buttons[button_index]) && other_inputs_good
-                        || negative_type == InputType::Release && ControlModule::check_button_release(module_accessor, buttons[button_index]) && other_inputs_good
+                        || negative_type == InputType::On_Trigger && ControlModule::check_button_on_trriger(module_accessor, buttons[button_index]) && other_inputs_good_neg_edge
+                        || negative_type == InputType::On_Release && ControlModule::check_button_on_release(module_accessor, buttons[button_index]) && other_inputs_good_neg_edge
+                        || negative_type == InputType::Trigger && ControlModule::check_button_trigger(module_accessor, buttons[button_index]) && other_inputs_good_neg_edge
+                        || negative_type == InputType::Release && ControlModule::check_button_release(module_accessor, buttons[button_index]) && other_inputs_good_neg_edge
                     {
 
                         skip_break = true

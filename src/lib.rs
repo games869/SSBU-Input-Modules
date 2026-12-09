@@ -1607,6 +1607,330 @@ impl ToVector for Vec<f64> {
     }
 }
 
+pub trait ToNestedVector {
+    fn to_nested_vec(self) -> Vec<Vec<i32>>;
+}
+
+impl ToNestedVector for i32 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> { vec![vec![self]] }
+}
+impl ToNestedVector for u32 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for f32 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+       vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for i64 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for u64 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for f64 {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for usize {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for isize {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        vec![vec![self as i32]]
+
+    }
+}
+impl ToNestedVector for Vec<i32> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> { vec![self] }
+}
+impl ToNestedVector for Vec<u32> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<f32> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<i64> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<u64> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<f64> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<usize> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<isize> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut new_vec: Vec<i32> = vec![];
+        
+        for i in self {
+
+            new_vec.push(i as i32);
+
+        }
+
+        vec![new_vec]
+
+    }
+}
+impl ToNestedVector for Vec<Vec<i32>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> { self }
+}
+impl ToNestedVector for Vec<Vec<u32>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<f32>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<i64>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<u64>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<f64>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<usize>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+impl ToNestedVector for Vec<Vec<isize>> {
+    fn to_nested_vec(self) -> Vec<Vec<i32>> {
+
+        let mut nest:Vec<Vec<i32>> = vec![];
+
+        for nested in self {
+            
+            let mut vec: Vec<i32> = vec![];
+
+            for vector in nested {
+
+                vec.push(vector as i32);
+
+            }
+
+            nest.push(vec);
+
+        }
+
+        nest
+    }
+}
+
+
+
 #[derive(PartialEq, Debug, Clone, Copy)]
 pub enum StickType {
 
